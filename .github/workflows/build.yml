@@ -1,0 +1,23 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -A x64
+      - run: cmake --build build --config Release --parallel
+      - name: Install Inno Setup if missing
+        shell: pwsh
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Build installer
+        shell: pwsh
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\SAHRA.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VAHID-Arranger-Setup
+          path: installer/output/VAHID-Arranger-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VAHID-Arranger-VST3
+          path: build/PersaArp_artefacts/Release/VST3/
